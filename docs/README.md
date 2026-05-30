@@ -6,10 +6,16 @@
 - `pnpm --filter @photo-organizer/api dev`
 - `pnpm --filter @photo-organizer/web dev`
 
-## Test
+## Unit and Integration Tests
 
 - `pnpm -r test`
+
+## End-to-End Tests
+
+- `pnpm exec playwright install` (first-time setup only)
 - `pnpm exec playwright test`
+
+Playwright uses `playwright.config.ts` and starts the web preview server automatically.
 
 ## Performance Verification
 

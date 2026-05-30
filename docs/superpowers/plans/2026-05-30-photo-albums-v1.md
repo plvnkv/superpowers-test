@@ -345,7 +345,7 @@ describe("importFiles", () => {
 
 - [ ] **Step 2: Run test to verify failure**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/imports/importService.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/imports/importService.test.ts`
 Expected: FAIL with missing `importFiles` module/implementation.
 
 - [ ] **Step 3: Write minimal implementation**
@@ -396,7 +396,7 @@ export function buildThumbnailPath(thumbnailRoot: string, photoId: string) {
 
 - [ ] **Step 4: Run test to verify pass**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/imports/importService.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/imports/importService.test.ts`
 Expected: PASS (using fixtures and temp dirs).
 
 - [ ] **Step 5: Commit**

@@ -47,8 +47,6 @@ export async function importFiles(input: {
 
       let albumId = albumIdByGroupDate.get(albumGroupDate);
       if (!albumId) {
-        albumsCreated += 1;
-
         if (input.albumRepository) {
           const existingAlbum = input.albumRepository.findByGroupDate(albumGroupDate);
           if (existingAlbum) {
@@ -59,9 +57,11 @@ export async function importFiles(input: {
               groupDate: albumGroupDate
             });
             albumId = createdAlbum.id;
+            albumsCreated += 1;
           }
         } else {
           albumId = `album-${albumGroupDate}`;
+          albumsCreated += 1;
         }
 
         albumIdByGroupDate.set(albumGroupDate, albumId);

@@ -279,7 +279,7 @@ describe("chooseCaptureDate", () => {
 
 - [ ] **Step 2: Run test to verify failure**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/imports/metadata.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/imports/metadata.test.ts`
 Expected: FAIL with missing `chooseCaptureDate` export.
 
 - [ ] **Step 3: Write minimal implementation**
@@ -302,7 +302,7 @@ export function chooseCaptureDate(input: CaptureDateInput) {
 
 - [ ] **Step 4: Run test to verify pass**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/imports/metadata.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/imports/metadata.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**

@@ -19,8 +19,60 @@ export type CreateAlbumInput = {
   now?: string;
 };
 
+export type AlbumReorderUpdate = {
+  id: string;
+  groupDate: string;
+  sortOrder: number;
+  expectedVersion: number;
+};
+
 export class AlbumRepository {
   constructor(private readonly db: SqliteDb) {}
+
+  applyReorderUpdates(updates: AlbumReorderUpdate[], now: string): void {
+    if (updates.length === 0) {
+      return;
+    }
+
+    const setTemporaryOrder = this.db.prepare(
+      `UPDATE albums
+       SET sort_order = ?,
+           updated_at = ?
+       WHERE id = ?
+         AND version = ?`
+    );
+
+    const applyFinalOrder = this.db.prepare(
+      `UPDATE albums
+       SET group_date = ?,
+           sort_order = ?,
+           version = version + 1,
+           updated_at = ?
+       WHERE id = ?`
+    );
+
+    const applyInTransaction = this.db.transaction(() => {
+      for (const [index, update] of updates.entries()) {
+        const temporarySortOrder = -1_000_000 - index;
+        const result = setTemporaryOrder.run(
+          temporarySortOrder,
+          now,
+          update.id,
+          update.expectedVersion
+        );
+
+        if (result.changes !== 1) {
+          throw new Error("conflict: stale version");
+        }
+      }
+
+      for (const update of updates) {
+        applyFinalOrder.run(update.groupDate, update.sortOrder, now, update.id);
+      }
+    });
+
+    applyInTransaction();
+  }
 
   findByGroupDate(groupDate: string): AlbumRecord | undefined {
     const statement = this.db.prepare<[string], AlbumRecord>(

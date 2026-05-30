@@ -45,15 +45,15 @@ export class AlbumRepository {
     const now = input.now ?? new Date().toISOString();
     const id = input.id ?? randomUUID();
 
-    const sortOrder =
-      input.sortOrder ??
-      this.db
-        .prepare<[string], { nextSortOrder: number }>(
-          `SELECT COALESCE(MAX(sort_order) + 1, 0) AS nextSortOrder
-           FROM albums
-           WHERE group_date = ?`
-        )
-        .get(input.groupDate).nextSortOrder;
+    const nextSortOrderRow = this.db
+      .prepare<[string], { nextSortOrder: number }>(
+        `SELECT COALESCE(MAX(sort_order) + 1, 0) AS nextSortOrder
+         FROM albums
+         WHERE group_date = ?`
+      )
+      .get(input.groupDate);
+
+    const sortOrder = input.sortOrder ?? nextSortOrderRow?.nextSortOrder ?? 0;
 
     this.db
       .prepare(
@@ -78,6 +78,10 @@ export class AlbumRepository {
       createdAt: now,
       updatedAt: now
     };
+  }
+
+  deleteById(id: string): void {
+    this.db.prepare("DELETE FROM albums WHERE id = ?").run(id);
   }
 
   list(): AlbumRecord[] {

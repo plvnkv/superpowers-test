@@ -6,6 +6,12 @@ import type { PhotoRepository } from "../photos/photoRepository";
 import { chooseCaptureDate } from "./metadata";
 import { generateThumbnail } from "./thumbnailService";
 
+type AlbumRepositoryPort = Pick<AlbumRepository, "findByGroupDate" | "create"> & {
+  deleteById?: AlbumRepository["deleteById"];
+};
+
+type PhotoRepositoryPort = Pick<PhotoRepository, "create">;
+
 export type ImportResultItem = {
   sourcePath: string;
   managedPath: string;
@@ -18,14 +24,15 @@ export type ImportResult = {
   failedCount: number;
   albumsCreated: number;
   items: ImportResultItem[];
+  failures: Array<{ sourcePath: string; message: string }>;
 };
 
 export async function importFiles(input: {
   sourcePaths: string[];
   managedLibraryRoot: string;
   thumbnailRoot: string;
-  albumRepository?: AlbumRepository;
-  photoRepository?: PhotoRepository;
+  albumRepository?: AlbumRepositoryPort;
+  photoRepository?: PhotoRepositoryPort;
 }): Promise<ImportResult> {
   await mkdir(input.managedLibraryRoot, { recursive: true });
   await mkdir(input.thumbnailRoot, { recursive: true });
@@ -35,37 +42,21 @@ export async function importFiles(input: {
   let albumsCreated = 0;
   const albumIdByGroupDate = new Map<string, string>();
   const items: ImportResultItem[] = [];
+  const failures: Array<{ sourcePath: string; message: string }> = [];
 
   for (const [index, sourcePath] of input.sourcePaths.entries()) {
+    let createdAlbumId: string | undefined;
+    let cachedAlbumId: string | undefined;
+    let albumGroupDate = "";
+
     try {
       const sourceStats = await stat(sourcePath);
       const capture = chooseCaptureDate({
         exifDate: null,
         fileModifiedDate: sourceStats.mtime.toISOString()
       });
-      const albumGroupDate = capture.captureDate.slice(0, 10);
-
-      let albumId = albumIdByGroupDate.get(albumGroupDate);
-      if (!albumId) {
-        if (input.albumRepository) {
-          const existingAlbum = input.albumRepository.findByGroupDate(albumGroupDate);
-          if (existingAlbum) {
-            albumId = existingAlbum.id;
-          } else {
-            const createdAlbum = input.albumRepository.create({
-              title: albumGroupDate,
-              groupDate: albumGroupDate
-            });
-            albumId = createdAlbum.id;
-            albumsCreated += 1;
-          }
-        } else {
-          albumId = `album-${albumGroupDate}`;
-          albumsCreated += 1;
-        }
-
-        albumIdByGroupDate.set(albumGroupDate, albumId);
-      }
+      albumGroupDate = capture.captureDate.slice(0, 10);
+      cachedAlbumId = albumIdByGroupDate.get(albumGroupDate);
 
       const managedPath = join(
         input.managedLibraryRoot,
@@ -79,6 +70,25 @@ export async function importFiles(input: {
         thumbnailRoot: input.thumbnailRoot,
         photoId
       });
+
+      let albumId = cachedAlbumId;
+      if (!albumId) {
+        if (input.albumRepository) {
+          const existingAlbum = input.albumRepository.findByGroupDate(albumGroupDate);
+          if (existingAlbum) {
+            albumId = existingAlbum.id;
+          } else {
+            const createdAlbum = input.albumRepository.create({
+              title: albumGroupDate,
+              groupDate: albumGroupDate
+            });
+            albumId = createdAlbum.id;
+            createdAlbumId = createdAlbum.id;
+          }
+        } else {
+          albumId = `album-${albumGroupDate}`;
+        }
+      }
 
       if (input.photoRepository) {
         input.photoRepository.create({
@@ -94,9 +104,25 @@ export async function importFiles(input: {
         });
       }
 
+      if (!cachedAlbumId && albumId) {
+        albumIdByGroupDate.set(albumGroupDate, albumId);
+      }
+
+      if (createdAlbumId || (!input.albumRepository && !cachedAlbumId)) {
+        albumsCreated += 1;
+      }
+
       copiedCount += 1;
       items.push({ sourcePath, managedPath, thumbnailPath, albumGroupDate });
-    } catch {
+
+      createdAlbumId = undefined;
+    } catch (error) {
+      if (createdAlbumId && input.albumRepository?.deleteById) {
+        input.albumRepository.deleteById(createdAlbumId);
+      }
+
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push({ sourcePath, message });
       failedCount += 1;
     }
   }
@@ -105,6 +131,7 @@ export async function importFiles(input: {
     copiedCount,
     failedCount,
     albumsCreated,
-    items
+    items,
+    failures
   };
 }

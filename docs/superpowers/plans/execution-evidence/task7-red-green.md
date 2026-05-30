@@ -8,6 +8,7 @@ Date: 2026-05-30
 - Task 7 implementation (green): `a61f288`
 - Task 7 reproducibility/docs hardening: `71f7b8d`
 - Task 7 drag/drop behavior hardening: `722cafb`
+- Task 7 behavior completion and MIME-contract coverage: `150644d`
 
 ## Red run
 
@@ -39,14 +40,16 @@ pnpm --filter @photo-organizer/web test tests/homePage.test.tsx
 Output excerpt:
 
 ```text
-✓ tests/homePage.test.tsx (4)
+✓ tests/homePage.test.tsx (6)
   ✓ renders date-group headers
   ✓ renders draggable albums
   ✓ writes drag payload on drag start
   ✓ moves album to target group on drop
+  ✓ does not change groups on malformed drop data
+  ✓ reorders within the same group on drop
 
 Test Files  1 passed (1)
-Tests  4 passed (4)
+Tests  6 passed (6)
 ```
 
 Notes:

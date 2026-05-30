@@ -17,4 +17,9 @@ describe("dnd payload helpers", () => {
 
     expect(parsed).toEqual(payload);
   });
+
+  it("returns null for malformed payload", () => {
+    expect(parseAlbumDragPayload("not-json")).toBeNull();
+    expect(parseAlbumDragPayload(JSON.stringify({ albumId: 1 }))).toBeNull();
+  });
 });

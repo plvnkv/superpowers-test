@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type DragEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent
+} from "react";
 import { AlbumCard } from "../components/AlbumCard";
 import { ImportPanel } from "../components/ImportPanel";
 import {
@@ -8,13 +14,22 @@ import {
 } from "../lib/api";
 import { ALBUM_DRAG_MIME, parseAlbumDragPayload } from "../lib/dnd";
 
-function moveAlbumToGroup(albums: AlbumSummary[], albumId: string, targetGroupDate: string) {
+function moveAlbumToGroup(
+  albums: AlbumSummary[],
+  albumId: string,
+  targetGroupDate: string,
+  targetIndex?: number
+) {
   const currentIndex = albums.findIndex((album) => album.id === albumId);
   if (currentIndex < 0) {
     return albums;
   }
 
   const current = albums[currentIndex];
+  const sourceGroupAlbums = albums.filter(
+    (album) => album.groupDate === current.groupDate
+  );
+  const sourceGroupIndex = sourceGroupAlbums.findIndex((album) => album.id === albumId);
   const withoutCurrent = albums.filter((album) => album.id !== albumId);
   const updated = { ...current, groupDate: targetGroupDate };
 
@@ -23,6 +38,21 @@ function moveAlbumToGroup(albums: AlbumSummary[], albumId: string, targetGroupDa
     if (withoutCurrent[i].groupDate === targetGroupDate) {
       insertionIndex = i + 1;
       break;
+    }
+  }
+
+  if (typeof targetIndex === "number") {
+    const groupStart = withoutCurrent.findIndex((album) => album.groupDate === targetGroupDate);
+    if (groupStart >= 0) {
+      const groupLength = withoutCurrent.filter(
+        (album) => album.groupDate === targetGroupDate
+      ).length;
+      const adjustedTargetIndex =
+        current.groupDate === targetGroupDate && sourceGroupIndex >= 0 && targetIndex > sourceGroupIndex
+          ? targetIndex - 1
+          : targetIndex;
+      const clamped = Math.max(0, Math.min(adjustedTargetIndex, groupLength));
+      insertionIndex = groupStart + clamped;
     }
   }
 
@@ -35,6 +65,7 @@ function moveAlbumToGroup(albums: AlbumSummary[], albumId: string, targetGroupDa
 
 export function HomePage({ initialAlbums }: { initialAlbums?: AlbumSummary[] }) {
   const [albums, setAlbums] = useState<AlbumSummary[]>(initialAlbums ?? []);
+  const mutationIdRef = useRef(0);
 
   useEffect(() => {
     if (initialAlbums) {
@@ -67,6 +98,19 @@ export function HomePage({ initialAlbums }: { initialAlbums?: AlbumSummary[] }) 
     return [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [albums]);
 
+  function persistReorder(nextAlbums: AlbumSummary[], previousAlbums: AlbumSummary[]) {
+    mutationIdRef.current += 1;
+    const mutationId = mutationIdRef.current;
+
+    void persistAlbumReorder({ albums: nextAlbums }).catch(() => {
+      if (mutationId !== mutationIdRef.current) {
+        return;
+      }
+
+      setAlbums(previousAlbums);
+    });
+  }
+
   function handleDropOnGroup(event: DragEvent<HTMLElement>, targetGroupDate: string) {
     event.preventDefault();
     const payload = parseAlbumDragPayload(event.dataTransfer.getData(ALBUM_DRAG_MIME));
@@ -74,14 +118,34 @@ export function HomePage({ initialAlbums }: { initialAlbums?: AlbumSummary[] }) 
       return;
     }
 
-    const previousAlbums = albums;
-    setAlbums((prev) => moveAlbumToGroup(prev, payload.albumId, targetGroupDate));
+    setAlbums((prev) => {
+      const next = moveAlbumToGroup(prev, payload.albumId, targetGroupDate);
+      persistReorder(next, prev);
+      return next;
+    });
+  }
 
-    void persistAlbumReorder({
-      albumId: payload.albumId,
-      toGroupDate: targetGroupDate
-    }).catch(() => {
-      setAlbums(previousAlbums);
+  function handleDropOnCard(
+    event: DragEvent<HTMLElement>,
+    targetGroupDate: string,
+    targetIndex: number
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+    const payload = parseAlbumDragPayload(event.dataTransfer.getData(ALBUM_DRAG_MIME));
+    if (!payload) {
+      return;
+    }
+
+    setAlbums((prev) => {
+      const next = moveAlbumToGroup(
+        prev,
+        payload.albumId,
+        targetGroupDate,
+        targetIndex
+      );
+      persistReorder(next, prev);
+      return next;
     });
   }
 
@@ -102,12 +166,19 @@ export function HomePage({ initialAlbums }: { initialAlbums?: AlbumSummary[] }) 
         >
           <h2>{groupDate}</h2>
           {group.map((album) => (
-            <AlbumCard
+            <div
               key={album.id}
-              id={album.id}
-              title={album.title}
-              groupDate={album.groupDate}
-            />
+              onDrop={(event) =>
+                handleDropOnCard(
+                  event,
+                  groupDate,
+                  group.findIndex((candidate) => candidate.id === album.id)
+                )
+              }
+              onDragOver={handleDragOver}
+            >
+              <AlbumCard id={album.id} title={album.title} groupDate={album.groupDate} />
+            </div>
           ))}
         </section>
       ))}

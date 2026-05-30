@@ -536,7 +536,7 @@ describe("api routes", () => {
 
 - [ ] **Step 2: Run tests to verify failure**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/routes/apiRoutes.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/routes/apiRoutes.test.ts`
 Expected: FAIL with 404 or missing route handlers.
 
 - [ ] **Step 3: Write minimal implementation**
@@ -577,7 +577,7 @@ export function buildServer() {
 
 - [ ] **Step 4: Run tests to verify pass**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/routes/apiRoutes.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/routes/apiRoutes.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**

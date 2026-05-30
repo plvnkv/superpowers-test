@@ -6,7 +6,7 @@ Date: 2026-05-30
 
 - Pre-Task-8 baseline (red): `126dea7`
 - Task 8 implementation (green): `1cb212f`
-- Task 8 resilience and test-hardening follow-up: pending current commit
+- Task 8 resilience and test-hardening follow-up: `bc9ea53`
 
 ## Red run
 

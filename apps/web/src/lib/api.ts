@@ -4,6 +4,11 @@ export type AlbumSummary = {
   groupDate: string;
 };
 
+export type AlbumPhoto = {
+  id: string;
+  src: string;
+};
+
 const STORAGE_KEY = "photo-organizer.albums";
 
 const defaultAlbums: AlbumSummary[] = [
@@ -73,4 +78,29 @@ export async function persistAlbumReorder(input: {
   albums: AlbumSummary[];
 }): Promise<void> {
   writeStoredAlbums(input.albums);
+}
+
+export async function fetchAlbumPhotos(input: {
+  albumId: string;
+  offset?: number;
+  limit?: number;
+}): Promise<{ photos: AlbumPhoto[]; hasMore: boolean }> {
+  const offset = input.offset ?? 0;
+  const limit = input.limit ?? 12;
+  const total = 24;
+
+  const end = Math.min(offset + limit, total);
+  const photos: AlbumPhoto[] = [];
+
+  for (let index = offset; index < end; index += 1) {
+    photos.push({
+      id: `${input.albumId}-photo-${index + 1}`,
+      src: `/placeholder-${index + 1}.jpg`
+    });
+  }
+
+  return {
+    photos,
+    hasMore: end < total
+  };
 }

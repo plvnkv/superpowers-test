@@ -17,23 +17,23 @@ export class PhotoRepository {
   constructor(private readonly db: SqliteDb) {}
 
   listByAlbumId(albumId: string): PhotoRecord[] {
-    return this.db
-      .prepare(
-        `SELECT
-          id,
-          album_id AS albumId,
-          original_path AS originalPath,
-          managed_path AS managedPath,
-          capture_date AS captureDate,
-          date_source AS dateSource,
-          thumbnail_path AS thumbnailPath,
-          width,
-          height,
-          created_at AS createdAt
-        FROM photos
-        WHERE album_id = ?
-        ORDER BY capture_date ASC, created_at ASC`
-      )
-      .all(albumId) as PhotoRecord[];
+    const statement = this.db.prepare<[string], PhotoRecord>(
+      `SELECT
+        id,
+        album_id AS albumId,
+        original_path AS originalPath,
+        managed_path AS managedPath,
+        capture_date AS captureDate,
+        date_source AS dateSource,
+        thumbnail_path AS thumbnailPath,
+        width,
+        height,
+        created_at AS createdAt
+      FROM photos
+      WHERE album_id = ?
+      ORDER BY capture_date ASC, created_at ASC`
+    );
+
+    return statement.all(albumId);
   }
 }

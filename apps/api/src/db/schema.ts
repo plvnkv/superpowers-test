@@ -32,4 +32,10 @@ CREATE TABLE IF NOT EXISTS import_jobs (
   skipped_count INTEGER NOT NULL DEFAULT 0,
   failed_count INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_albums_group_date_sort_order_unique
+  ON albums(group_date, sort_order);
+
+CREATE INDEX IF NOT EXISTS idx_photos_album_id_capture_date_created_at
+  ON photos(album_id, capture_date, created_at);
 `;

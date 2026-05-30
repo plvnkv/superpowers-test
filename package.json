@@ -2,6 +2,9 @@
   "name": "photo-organizer",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "node": "20.x || 22.x || 23.x || 24.x || 25.x || 26.x"
+  },
   "packageManager": "pnpm@9.0.0",
   "scripts": {
     "typecheck": "pnpm -r exec tsc --noEmit",

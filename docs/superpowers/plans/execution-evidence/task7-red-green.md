@@ -7,6 +7,7 @@ Date: 2026-05-30
 - Pre-Task-7 baseline (red): `e4a217d`
 - Task 7 implementation (green): `a61f288`
 - Task 7 reproducibility/docs hardening: `71f7b8d`
+- Task 7 drag/drop behavior hardening: `722cafb`
 
 ## Red run
 
@@ -38,12 +39,14 @@ pnpm --filter @photo-organizer/web test tests/homePage.test.tsx
 Output excerpt:
 
 ```text
-✓ tests/homePage.test.tsx (2)
+✓ tests/homePage.test.tsx (4)
   ✓ renders date-group headers
   ✓ renders draggable albums
+  ✓ writes drag payload on drag start
+  ✓ moves album to target group on drop
 
 Test Files  1 passed (1)
-Tests  2 passed (2)
+Tests  4 passed (4)
 ```
 
 Notes:

@@ -1,18 +1,36 @@
 import { useEffect, useMemo, useState, type DragEvent } from "react";
 import { AlbumCard } from "../components/AlbumCard";
 import { ImportPanel } from "../components/ImportPanel";
-import { fetchAlbums, type AlbumSummary } from "../lib/api";
+import {
+  fetchAlbums,
+  persistAlbumReorder,
+  type AlbumSummary
+} from "../lib/api";
 import { ALBUM_DRAG_MIME, parseAlbumDragPayload } from "../lib/dnd";
 
 function moveAlbumToGroup(albums: AlbumSummary[], albumId: string, targetGroupDate: string) {
-  const current = albums.find((album) => album.id === albumId);
-  if (!current || current.groupDate === targetGroupDate) {
+  const currentIndex = albums.findIndex((album) => album.id === albumId);
+  if (currentIndex < 0) {
     return albums;
   }
 
-  return albums.map((album) =>
-    album.id === albumId ? { ...album, groupDate: targetGroupDate } : album
-  );
+  const current = albums[currentIndex];
+  const withoutCurrent = albums.filter((album) => album.id !== albumId);
+  const updated = { ...current, groupDate: targetGroupDate };
+
+  let insertionIndex = withoutCurrent.length;
+  for (let i = withoutCurrent.length - 1; i >= 0; i -= 1) {
+    if (withoutCurrent[i].groupDate === targetGroupDate) {
+      insertionIndex = i + 1;
+      break;
+    }
+  }
+
+  return [
+    ...withoutCurrent.slice(0, insertionIndex),
+    updated,
+    ...withoutCurrent.slice(insertionIndex)
+  ];
 }
 
 export function HomePage({ initialAlbums }: { initialAlbums?: AlbumSummary[] }) {
@@ -56,7 +74,15 @@ export function HomePage({ initialAlbums }: { initialAlbums?: AlbumSummary[] }) 
       return;
     }
 
+    const previousAlbums = albums;
     setAlbums((prev) => moveAlbumToGroup(prev, payload.albumId, targetGroupDate));
+
+    void persistAlbumReorder({
+      albumId: payload.albumId,
+      toGroupDate: targetGroupDate
+    }).catch(() => {
+      setAlbums(previousAlbums);
+    });
   }
 
   function handleDragOver(event: DragEvent<HTMLElement>) {

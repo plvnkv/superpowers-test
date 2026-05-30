@@ -23,3 +23,10 @@ export async function fetchAlbums(): Promise<AlbumSummary[]> {
     }
   ];
 }
+
+export async function persistAlbumReorder(input: {
+  albumId: string;
+  toGroupDate: string;
+}): Promise<void> {
+  void input;
+}

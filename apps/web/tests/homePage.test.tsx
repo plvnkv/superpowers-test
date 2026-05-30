@@ -70,12 +70,67 @@ describe("home page", () => {
     expect(januaryGroup).toHaveTextContent("New Year");
     expect(februaryGroup).toHaveTextContent("Spring Picnic");
 
+    const getData = vi.fn((type: string) =>
+      type === ALBUM_DRAG_MIME
+        ? JSON.stringify({ albumId: "album-1", groupDate: "2024-01-01" })
+        : ""
+    );
+
     fireEvent.drop(februaryGroup, {
+      dataTransfer: {
+        getData
+      }
+    });
+
+    expect(getData).toHaveBeenCalledWith(ALBUM_DRAG_MIME);
+
+    expect(februaryGroup).toHaveTextContent("New Year");
+  });
+
+  it("does not change groups on malformed drop data", () => {
+    render(
+      <HomePage
+        initialAlbums={[
+          { id: "album-1", title: "New Year", groupDate: "2024-01-01" },
+          { id: "album-2", title: "Spring Picnic", groupDate: "2024-02-01" }
+        ]}
+      />
+    );
+
+    const januaryGroup = screen.getByLabelText("group 2024-01-01");
+    const februaryGroup = screen.getByLabelText("group 2024-02-01");
+
+    fireEvent.drop(februaryGroup, {
+      dataTransfer: {
+        getData: () => ""
+      }
+    });
+
+    expect(januaryGroup).toHaveTextContent("New Year");
+    expect(februaryGroup).not.toHaveTextContent("New Year");
+  });
+
+  it("reorders within the same group on drop", () => {
+    render(
+      <HomePage
+        initialAlbums={[
+          { id: "album-1", title: "New Year", groupDate: "2024-01-01" },
+          { id: "album-2", title: "Ski Trip", groupDate: "2024-01-01" }
+        ]}
+      />
+    );
+
+    const januaryGroup = screen.getByLabelText("group 2024-01-01");
+    const before = januaryGroup.textContent ?? "";
+
+    fireEvent.drop(januaryGroup, {
       dataTransfer: {
         getData: () => JSON.stringify({ albumId: "album-1", groupDate: "2024-01-01" })
       }
     });
 
-    expect(februaryGroup).toHaveTextContent("New Year");
+    const after = januaryGroup.textContent ?? "";
+    expect(before).not.toEqual(after);
+    expect(after.indexOf("Ski Trip")).toBeLessThan(after.indexOf("New Year"));
   });
 });

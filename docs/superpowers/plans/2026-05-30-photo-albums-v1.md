@@ -706,7 +706,7 @@ describe("album page", () => {
 
 - [ ] **Step 2: Run tests to verify failure**
 
-Run: `pnpm --filter @photo-organizer/web test apps/web/tests/albumPage.test.tsx`
+Run: `pnpm --filter @photo-organizer/web test tests/albumPage.test.tsx`
 Expected: FAIL due to missing album/tile components.
 
 - [ ] **Step 3: Write minimal implementation**
@@ -746,7 +746,7 @@ export function AlbumPage({ albumId }: { albumId: string }) {
 
 - [ ] **Step 4: Run tests to verify pass**
 
-Run: `pnpm --filter @photo-organizer/web test apps/web/tests/albumPage.test.tsx`
+Run: `pnpm --filter @photo-organizer/web test tests/albumPage.test.tsx`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**

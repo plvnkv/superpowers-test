@@ -13,9 +13,15 @@
 ## End-to-End Tests
 
 - `pnpm exec playwright install` (first-time setup only)
+- Ensure port `4173` is free before running Playwright.
+- If you started local servers from Start, stop them first.
 - `pnpm exec playwright test`
 
 Playwright uses `playwright.config.ts` and starts the web preview server automatically.
+
+Use either flow, not both at the same time:
+- Start section: manual local development servers.
+- End-to-End section: Playwright-managed preview server.
 
 ## Performance Verification
 

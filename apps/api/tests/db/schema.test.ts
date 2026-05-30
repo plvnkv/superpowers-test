@@ -44,14 +44,14 @@ describe("schema", () => {
       (indexRow) => indexRow.name === "idx_albums_group_date_sort_order_unique"
     );
     const photosCompositeIndex = indexRows.find(
-      (indexRow) => indexRow.name === "idx_photos_album_id_capture_date_created_at"
+      (indexRow) => indexRow.name === "idx_photos_album_id_capture_date_created_at_id"
     );
 
     expect(albumUniqueIndex?.sql?.replace(/\s+/g, " ").trim()).toBe(
       "CREATE UNIQUE INDEX idx_albums_group_date_sort_order_unique ON albums(group_date, sort_order)"
     );
     expect(photosCompositeIndex?.sql?.replace(/\s+/g, " ").trim()).toBe(
-      "CREATE INDEX idx_photos_album_id_capture_date_created_at ON photos(album_id, capture_date, created_at)"
+      "CREATE INDEX idx_photos_album_id_capture_date_created_at_id ON photos(album_id, capture_date, created_at, id)"
     );
   });
 

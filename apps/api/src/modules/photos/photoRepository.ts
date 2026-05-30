@@ -31,7 +31,7 @@ export class PhotoRepository {
         created_at AS createdAt
       FROM photos
       WHERE album_id = ?
-      ORDER BY capture_date ASC, created_at ASC`
+      ORDER BY capture_date ASC, created_at ASC, id ASC`
     );
 
     return statement.all(albumId);

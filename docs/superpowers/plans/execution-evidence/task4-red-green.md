@@ -5,7 +5,7 @@ Date: 2026-05-30
 ## Commit references
 
 - Pre-fix baseline (red reproduction): `4edf436`
-- Fix commit (green validation): `eacf0c0`
+- Fix commit (green validation): `d338e1b`
 
 ## Red run
 

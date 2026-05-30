@@ -621,7 +621,7 @@ describe("home page", () => {
 
 - [ ] **Step 2: Run tests to verify failure**
 
-Run: `pnpm --filter @photo-organizer/web test apps/web/tests/homePage.test.tsx`
+Run: `pnpm --filter @photo-organizer/web test tests/homePage.test.tsx`
 Expected: FAIL because grouped homepage components do not exist.
 
 - [ ] **Step 3: Write minimal implementation**
@@ -665,7 +665,7 @@ export default function App() {
 
 - [ ] **Step 4: Run tests to verify pass**
 
-Run: `pnpm --filter @photo-organizer/web test apps/web/tests/homePage.test.tsx`
+Run: `pnpm --filter @photo-organizer/web test tests/homePage.test.tsx`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**

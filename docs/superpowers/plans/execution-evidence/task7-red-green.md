@@ -9,6 +9,7 @@ Date: 2026-05-30
 - Task 7 reproducibility/docs hardening: `71f7b8d`
 - Task 7 drag/drop behavior hardening: `722cafb`
 - Task 7 behavior completion and MIME-contract coverage: `150644d`
+- Task 7 final persistence and placement completion: `924720b`
 
 ## Red run
 
@@ -40,16 +41,18 @@ pnpm --filter @photo-organizer/web test tests/homePage.test.tsx
 Output excerpt:
 
 ```text
-✓ tests/homePage.test.tsx (6)
+✓ tests/homePage.test.tsx (8)
   ✓ renders date-group headers
   ✓ renders draggable albums
   ✓ writes drag payload on drag start
   ✓ moves album to target group on drop
   ✓ does not change groups on malformed drop data
   ✓ reorders within the same group on drop
+  ✓ places dragged album before the target card on card drop
+  ✓ ignores stale rollback from earlier failed reorder mutation
 
 Test Files  1 passed (1)
-Tests  6 passed (6)
+Tests  8 passed (8)
 ```
 
 Notes:

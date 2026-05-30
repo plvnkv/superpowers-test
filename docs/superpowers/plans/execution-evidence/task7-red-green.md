@@ -6,7 +6,7 @@ Date: 2026-05-30
 
 - Pre-Task-7 baseline (red): `e4a217d`
 - Task 7 implementation (green): `a61f288`
-- Task 7 reproducibility/docs hardening: pending current commit
+- Task 7 reproducibility/docs hardening: `71f7b8d`
 
 ## Red run
 

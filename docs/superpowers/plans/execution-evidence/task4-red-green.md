@@ -5,7 +5,7 @@ Date: 2026-05-30
 ## Commit references
 
 - Pre-fix baseline (red reproduction): `4edf436`
-- Fix commit (green validation): `e4b1358`
+- Fix commit (green validation): `eacf0c0`
 
 ## Red run
 
@@ -45,13 +45,14 @@ pnpm --filter @photo-organizer/api test tests/imports/importService.test.ts
 Output excerpt:
 
 ```text
-✓ tests/imports/importService.test.ts (2)
-✓ importFiles (2)
+✓ tests/imports/importService.test.ts (3)
+✓ importFiles (3)
   ✓ copies files and returns grouping/count signals
   ✓ groups by date and counts only newly created albums when reusing existing ones
+  ✓ does not create or count albums for failed files and captures failure context
 
 Test Files  1 passed (1)
-Tests  2 passed (2)
+Tests  3 passed (3)
 ```
 
 Notes:

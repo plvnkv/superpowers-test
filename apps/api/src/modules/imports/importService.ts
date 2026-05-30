@@ -117,11 +117,16 @@ export async function importFiles(input: {
 
       createdAlbumId = undefined;
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+
       if (createdAlbumId && input.albumRepository?.deleteById) {
-        input.albumRepository.deleteById(createdAlbumId);
+        try {
+          input.albumRepository.deleteById(createdAlbumId);
+        } catch {
+          // Keep the original failure reason and continue processing remaining files.
+        }
       }
 
-      const message = error instanceof Error ? error.message : String(error);
       failures.push({ sourcePath, message });
       failedCount += 1;
     }

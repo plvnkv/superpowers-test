@@ -6,7 +6,7 @@ Date: 2026-05-30
 
 - Pre-route baseline (red): `de72c4d`
 - Task 6 route surface (initial green): `20c5322`
-- Task 6 contract hardening (UUID + uniqueness assertions): pending current commit
+- Task 6 contract hardening (UUID + uniqueness assertions): `9d733bb`
 
 ## Red run
 

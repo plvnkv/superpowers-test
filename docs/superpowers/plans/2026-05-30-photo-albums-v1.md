@@ -453,7 +453,7 @@ describe("reorderAlbum", () => {
 
 - [ ] **Step 2: Run tests to verify failure**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/reorder/reorderService.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/reorder/reorderService.test.ts`
 Expected: FAIL with missing `reorderAlbum`.
 
 - [ ] **Step 3: Write minimal implementation**
@@ -487,7 +487,7 @@ export function reorderAlbum(input: {
 
 - [ ] **Step 4: Run tests to verify pass**
 
-Run: `pnpm --filter @photo-organizer/api test apps/api/tests/reorder/reorderService.test.ts`
+Run: `pnpm --filter @photo-organizer/api test tests/reorder/reorderService.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**

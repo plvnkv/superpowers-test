@@ -6,7 +6,7 @@ Date: 2026-05-30
 
 - Pre-Task-9 baseline (red): `5ebc426`
 - Task 9 implementation baseline: `5f3e776`
-- Task 9 e2e and runbook hardening: pending current commit
+- Task 9 e2e and runbook hardening: `61b93ae`
 
 ## Red run
 
